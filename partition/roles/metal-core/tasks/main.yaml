@@ -94,6 +94,8 @@
     systemd_service_bindsto: "{{ 'sonic.target' if metal_stack_switch_os_is_sonic else None }}"
     systemd_service_wants: "{{ 'database.service' if metal_stack_switch_os_is_sonic else 'docker.service' }}"
     systemd_service_wantedby: "{{ 'sonic.target' if metal_stack_switch_os_is_sonic else 'multi-user.target' }}"
+    systemd_docker_entrypoint: "{{ 'ip' if metal_core_vrf != 'default' else '' }}"
+    systemd_docker_command: "{{ ['vrf', 'exec', metal_core_vrf, '/metal-core'] if metal_core_vrf != 'default' else [] }}"
 
 - name: Wait for metal-core to listen on metrics port
   ansible.builtin.wait_for:
