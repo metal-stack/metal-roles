@@ -8,9 +8,8 @@
       - dhcp_docker_listening_interfaces | length > 0
       - item.network is defined
       - item.netmask is not none
-      - item.range is not none
-      - item.range.begin is not none
-      - item.range.end is not none
+      # a subnet without range only declares the network of a listening interface, e.g. one only receiving relayed requests
+      - item.range is not defined or (item.range.begin is not none and item.range.end is not none)
   loop: "{{ dhcp_docker_subnets }}"
   loop_control:
     label: "{{ item.network }}"
