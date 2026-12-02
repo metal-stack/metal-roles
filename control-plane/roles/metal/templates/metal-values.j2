@@ -58,6 +58,9 @@ resources:
 {% if metal_apiserver_resources %}
   metal_apiserver: {{ metal_apiserver_resources | to_json }}
 {% endif %}
+{% if metal_tenant_apiserver_resources %}
+  tenant_apiserver: {{ metal_tenant_apiserver_resources | to_json }}
+{% endif %}
   placeholder: "prevents setting .resources to {} if no values are specified"
 
 hpa:
