@@ -188,6 +188,8 @@ metal_stack_release:
     metal_token_refresher_image_tag: docker-images.metal-stack.kubernetes.metal-token-refresher.tag
     metalctl_version: binaries.metal-stack.metalctl.version
     metalctlv2_version: binaries.metal-stack.metalctlv2.version
+    metallb_health_sidecar_image_name: docker-images.metal-stack.kubernetes.metallb-health-sidecar.name
+    metallb_health_sidecar_image_tag: docker-images.metal-stack.kubernetes.metallb-health-sidecar.tag
     monitoring_gnmic_image_name: docker-images.third-party.partition.gnmic.name
     monitoring_gnmic_image_tag: docker-images.third-party.partition.gnmic.tag
     node_init_image_name: docker-images.metal-stack.kubernetes.node-init.name
