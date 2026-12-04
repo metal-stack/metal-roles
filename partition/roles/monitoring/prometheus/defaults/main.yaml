@@ -36,6 +36,7 @@ prometheus_gnmic_targets: []
 prometheus_blackbox_exporter_targets: []
 prometheus_lightbox_exporter_targets: []
 prometheus_lightos_smart_targets: []
+prometheus_powerdns_exporter_targets: []
 prometheus_hosts_content:
   # 127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
   # ::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
