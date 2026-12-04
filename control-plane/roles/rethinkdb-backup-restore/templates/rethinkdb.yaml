@@ -299,7 +299,7 @@ data:
   bucketName: {{ rethinkdb_backup_restore_sidecar_gcp_bucket_name | b64encode }}
   bucketLocation: {{ rethinkdb_backup_restore_sidecar_gcp_backup_location | b64encode }}
   projectID: {{ rethinkdb_backup_restore_sidecar_gcp_project_id | b64encode }}
-  serviceaccount.json: {{ rethinkdb_backup_restore_sidecar_gcp_serviceaccount_json | to_json | b64encode }}
+  serviceaccount.json: {{ (rethinkdb_backup_restore_sidecar_gcp_serviceaccount_json if rethinkdb_backup_restore_sidecar_gcp_serviceaccount_json is string else rethinkdb_backup_restore_sidecar_gcp_serviceaccount_json | to_json) | b64encode }}
 {% elif rethinkdb_backup_restore_sidecar_provider == "s3" %}
   bucketName: {{ rethinkdb_backup_restore_sidecar_s3_bucket_name | b64encode }}
   region: {{ rethinkdb_backup_restore_sidecar_s3_region | b64encode }}
