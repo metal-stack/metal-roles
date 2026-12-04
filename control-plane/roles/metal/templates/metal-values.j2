@@ -296,7 +296,7 @@ metal_apiserver:
   bmc:
     superuser:
       enabled: {{ metal_apiserver_bmc_superuser_enabled }}
-      password: "{{ metal_apiserver_bmc_superuser_password | b64encode }}"
+      password: "{{ metal_apiserver_bmc_superuser_password }}"
   headscale:
     enabled: {{ metal_apiserver_headscale_enabled }}
     api_key: "{{ metal_apiserver_headscale_api_key }}"
