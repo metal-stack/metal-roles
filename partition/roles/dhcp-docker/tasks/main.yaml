@@ -8,9 +8,8 @@
       - dhcp_docker_listening_interfaces | length > 0
       - item.network is defined
       - item.netmask is not none
-      - item.range is not none
-      - item.range.begin is not none
-      - item.range.end is not none
+      # a subnet without range only declares the network of a listening interface, e.g. one only receiving relayed requests
+      - item.range is not defined or (item.range.begin is not none and item.range.end is not none)
   loop: "{{ dhcp_docker_subnets }}"
   loop_control:
     label: "{{ item.network }}"
@@ -66,6 +65,13 @@
     path: "/etc/systemd/system/multi-user.target.wants/{{ dhcp_docker_service_name }}.service"
     state: absent
 
+- name: Upload dhcpd docker image
+  ansible.builtin.include_role:
+    name: ansible-common/roles/push-oci-image
+  vars:
+    push_oci_image_name: "{{ dhcp_docker_image_name }}"
+    push_oci_image_tag: "{{ dhcp_docker_image_tag }}"
+
 - name: Deploy dhcpd
   ansible.builtin.include_role:
     name: ansible-common/roles/systemd-docker-service
@@ -81,6 +87,7 @@
     systemd_docker_image_tag: "{{ dhcp_docker_image_tag }}"
     systemd_service_timeout_start_sec: 60
     systemd_docker_memory: 256m
+    systemd_docker_pre_pull: false
     # dhcp requires access to the host's networking stack to receive broadcasts on the listening interfaces
     systemd_docker_network: host
     systemd_docker_volumes:
