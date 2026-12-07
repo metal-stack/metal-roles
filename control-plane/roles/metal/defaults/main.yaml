@@ -76,6 +76,12 @@ metal_apiserver_httproute_hostnames:
   - "v2.{{ metal_control_plane_gateway_dns }}"
 metal_apiserver_httproute_parent_refs: []
 metal_apiserver_httproute_https_redirect: {}
+metal_apiserver_envoy_gateway_client_traffic_policy_enabled: "{{ lookup('k8s', api_version='apiextensions.k8s.io/v1', kind='CustomResourceDefinition', resource_name='clienttrafficpolicies.gateway.envoyproxy.io')
+  | length > 0 }}"
+metal_apiserver_envoy_gateway_tcp_keepalive:
+  idleTime: 10s
+  interval: 5s
+  probes: 3
 metal_apiserver_token_create_schedule:
 metal_apiserver_tokens:
   admin_editor_token:
