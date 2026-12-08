@@ -56,6 +56,28 @@
     helm_timeout: "{{ metal_helm_chart_timeout }}"
     helm_chart_inject_config_hash: true
 
+- name: Deploy metal-apiserver envoy gateway client traffic policy
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: gateway.envoyproxy.io/v1alpha1
+      kind: ClientTrafficPolicy
+      metadata:
+        name: "metal-apiserver-{{ item.name }}{{ ('-' + item.sectionName) if item.sectionName is defined else '' }}"
+        namespace: "{{ item.namespace | default(metal_control_plane_namespace) }}"
+      spec:
+        targetRefs:
+          - kind: Gateway
+            group: gateway.networking.k8s.io
+            name: "{{ item.name }}"
+            sectionName: "{{ item.sectionName if item.sectionName is defined else None }}"
+        tcpKeepalive: "{{ metal_apiserver_envoy_gateway_tcp_keepalive }}"
+    apply: true
+  loop: "{{ metal_apiserver_httproute_parent_refs }}"
+  when:
+    - metal_apiserver_enabled
+    - metal_apiserver_httproute_enabled
+    - metal_apiserver_envoy_gateway_client_traffic_policy_enabled
+
 # for automation tests, we need to wait until all the services are ready...
 - name: Wait until api is available
   ansible.builtin.uri:
