@@ -2,6 +2,10 @@
 - name: Gather release versions
   setup_yaml:
 
+- name: Get kubeconfig for virtual garden access
+  virtual_garden_kubeconfig:
+    garden_name: "{{ isolated_clusters_garden_name }}"
+
 - name: Check mandatory variables for this role are set
   ansible.builtin.assert:
     fail_msg: "not all mandatory variables given, check role documentation"
