@@ -34,6 +34,8 @@ metal_apiserver_db_password: "{{ metal_api_db_password }}"
 metal_apiserver_provider_tenant: "{{ metal_control_plane_provider_tenant }}"
 metal_apiserver_redis_addr: valkey:6379
 metal_apiserver_replicas: 3
+metal_apiserver_bmc_superuser_enabled: false
+metal_apiserver_bmc_superuser_password:
 metal_apiserver_hpa_enabled: true
 metal_apiserver_hpa_max: 5
 metal_apiserver_hpa_min: 3
@@ -74,6 +76,12 @@ metal_apiserver_httproute_hostnames:
   - "v2.{{ metal_control_plane_gateway_dns }}"
 metal_apiserver_httproute_parent_refs: []
 metal_apiserver_httproute_https_redirect: {}
+metal_apiserver_envoy_gateway_client_traffic_policy_enabled: "{{ lookup('k8s', api_version='apiextensions.k8s.io/v1', kind='CustomResourceDefinition', resource_name='clienttrafficpolicies.gateway.envoyproxy.io')
+  | length > 0 }}"
+metal_apiserver_envoy_gateway_tcp_keepalive:
+  idleTime: 10s
+  interval: 5s
+  probes: 3
 metal_apiserver_token_create_schedule:
 metal_apiserver_tokens:
   admin_editor_token:

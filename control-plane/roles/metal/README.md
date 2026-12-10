@@ -25,7 +25,7 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 ### Images
 
 | Name                                     | Mandatory | Description                               |
-| ---------------------------------------- | --------- | ----------------------------------------- |
+|------------------------------------------|-----------|-------------------------------------------|
 | metal_api_image_name                     | yes       | Image version of the metal-api            |
 | metal_api_image_tag                      | yes       | Image tag of the metal-api                |
 | metal_api_image_pull_policy              |           | Image pull policy of the metal-api        |
@@ -119,7 +119,7 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 ### metal-apiserver
 
 | Name                                                                  | Mandatory | Description                                                                                                                                   |
-| --------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+|-----------------------------------------------------------------------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------|
 | metal_apiserver_enabled                                               |           | Enables the deployment of the metal-apiserver                                                                                                 |
 | metal_apiserver_housekeeping_cronjobs_enabled                         |           | Enables housekeeping cronjobs of the metal-apiserver. If enabled, it automatically disables the ones of the metal-api.                        |
 | metal_apiserver_replicas                                              |           | The number of deployed replicas of the metal-apiserver                                                                                        |
@@ -127,6 +127,8 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 | metal_apiserver_db_password                                           |           | The password of the metal-db                                                                                                                  |
 | metal_apiserver_provider_tenant                                       |           | The provider tenant created at startup                                                                                                        |
 | metal_apiserver_redis_addr                                            |           | The address to a redis API                                                                                                                    |
+| metal_apiserver_bmc_superuser_enabled                                 |           | Enables creating the BMC superuser and disabling the default one                                                                              |
+| metal_apiserver_bmc_superuser_password                                |           | If enabled use this password for the new BMC superuser                                                                                        |
 | metal_apiserver_oidc_discovery_url                                    |           | The URL for OIDC discovery                                                                                                                    |
 | metal_apiserver_oidc_end_session_url                                  |           | The URL for OIDC end session                                                                                                                  |
 | metal_apiserver_oidc_client_id                                        |           | The OIDC provider's app client id                                                                                                             |
@@ -148,6 +150,8 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 | metal_apiserver_httproute_enabled                                     |           | Deploys a Gateway API HTTPRoute exposing the metal-apiserver                                                                                  |
 | metal_apiserver_httproute_hostnames                                   |           | List of hostnames for the metal-apiserver HTTPRoute                                                                                           |
 | metal_apiserver_httproute_parent_refs                                 |           | List of `parentRefs` (Gateways) the metal-apiserver HTTPRoute attaches to                                                                     |
+| metal_apiserver_envoy_gateway_client_traffic_policy_enabled           |           | Deploys a `ClientTrafficPolicy` for envoy gateway on every HTTPRoute `parentRefs` Gateway, defaults to true if the CRD is installed           |
+| metal_apiserver_envoy_gateway_tcp_keepalive                           |           | TCP keepalive of the `ClientTrafficPolicy`, required to detect dead clients on long-running streams                                           |
 | metal_apiserver_tokens                                                |           | Optional yaml containing a map of tokenCreateRequests in order to create admin-tokens and store them in a secret                              |
 | metal_apiserver_token_create_schedule                                 |           | Optional cronjob schedule at which admin-tokens should be created                                                                             |
 | metal_apiserver_headscale_enabled                                     |           | Optional enable headscale support                                                                                                             |
