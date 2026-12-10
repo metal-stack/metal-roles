@@ -21,8 +21,8 @@ dhcpd does not notice when a listening interface gets deleted or recreated, for 
 | dhcp_docker_subnets.comment      |           | The comment for this dhcp subnet                                             |
 | dhcp_docker_subnets.network      | yes       | The dhcp network address in which dhcp addresses will be leased              |
 | dhcp_docker_subnets.netmask      | yes       | The netmask of the dhcp network                                              |
-| dhcp_docker_subnets.range.begin  | yes       | The smallest address within the dhcp network to offer                        |
-| dhcp_docker_subnets.range.end    | yes       | The highest address within the dhcp network to offer                         |
+| dhcp_docker_subnets.range.begin  |           | The smallest address within the dhcp network to offer, without a range the subnet only declares the network of a listening interface |
+| dhcp_docker_subnets.range.end    |           | The highest address within the dhcp network to offer                         |
 | dhcp_docker_subnets.options      |           | The options for a given subnet                                               |
 | dhcp_docker_subnets.deny_list    |           | The deny list for a given subnet                                             |
 | dhcp_docker_listening_interfaces |           | The interfaces on which dhcpd serves requests                                |
