@@ -143,3 +143,9 @@ spec:
             repository: {{ duros_controller_image_name }}
             tag: {{ duros_controller_image_tag }}
 {% endif %}
+{% if metallb_health_sidecar_image_tag is defined %}
+          - name: metallb-health-sidecar
+            sourceRepository: https://github.com/metal-stack/metallb-health-sidecar
+            repository: {{ metallb_health_sidecar_image_name }}
+            tag: {{ metallb_health_sidecar_image_tag }}
+{% endif %}
