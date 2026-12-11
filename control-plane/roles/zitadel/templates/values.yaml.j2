@@ -67,10 +67,8 @@ gateway:
     enabled: {{ zitadel_httproute_enabled }}
     parentRefs: {{ zitadel_httproute_parent_refs | to_json }}
 
-{% if zitadel_image_tag %}
 image:
   tag: {{ zitadel_image_tag }}
-{% endif %}
 
 env:
   - name: ZITADEL_API_URL
