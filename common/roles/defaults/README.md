@@ -226,6 +226,7 @@ metal_stack_release:
     zitadel_db_backup_restore_sidecar_image_tag: docker-images.metal-stack.generic.backup-restore-sidecar.tag
     zitadel_db_image_name: docker-images.third-party.control-plane.zitadel-db.name
     zitadel_db_image_tag: docker-images.third-party.control-plane.zitadel-db.tag
+    zitadel_image_tag: helm-charts.oidc.zitadel.tag
     zitadel_init_image_name: docker-images.metal-stack.generic.zitadel-init.name
     zitadel_init_image_tag: docker-images.metal-stack.generic.zitadel-init.tag
     ztp_nginx_image_name: docker-images.third-party.partition.ztp-nginx.name
