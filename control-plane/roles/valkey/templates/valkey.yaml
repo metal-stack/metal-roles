@@ -288,7 +288,7 @@ data:
   bucketName: {{ valkey_backup_restore_sidecar_gcp_bucket_name | b64encode }}
   bucketLocation: {{ valkey_backup_restore_sidecar_gcp_backup_location | b64encode }}
   projectID: {{ valkey_backup_restore_sidecar_gcp_project_id | b64encode }}
-  serviceaccount.json: {{ valkey_backup_restore_sidecar_gcp_serviceaccount_json | to_json | b64encode }}
+  serviceaccount.json: {{ (valkey_backup_restore_sidecar_gcp_serviceaccount_json if valkey_backup_restore_sidecar_gcp_serviceaccount_json is string else valkey_backup_restore_sidecar_gcp_serviceaccount_json | to_json) | b64encode }}
 {% elif valkey_backup_restore_sidecar_provider == "s3" %}
   bucketName: {{ valkey_backup_restore_sidecar_s3_bucket_name | b64encode }}
   region: {{ valkey_backup_restore_sidecar_s3_region | b64encode }}
