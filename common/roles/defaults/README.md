@@ -206,6 +206,10 @@ metal_stack_release:
     promtail_image_tag: docker-images.third-party.partition.promtail.tag
     rethinkdb_exporter_name: docker-images.metal-stack.control-plane.rethinkdb-exporter.name
     rethinkdb_exporter_tag: docker-images.metal-stack.control-plane.rethinkdb-exporter.tag
+    sflow_collector_image_name: docker-images.third-party.partition.goflow2.name
+    sflow_collector_image_tag: docker-images.third-party.partition.goflow2.tag
+    sflow_collector_vector_image_name: docker-images.third-party.partition.vector.name
+    sflow_collector_vector_image_tag: docker-images.third-party.partition.vector.tag
     sonic_configdb_utils_image_name: docker-images.metal-stack.partition.sonic-configdb-utils.name
     sonic_configdb_utils_image_tag: docker-images.metal-stack.partition.sonic-configdb-utils.tag
     thanos_chart_repo: helm-charts.monitoring.thanos.repository
