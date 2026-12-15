@@ -120,7 +120,7 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 ### metal-apiserver
 
 | Name                                                                  | Mandatory | Description                                                                                                                                   |
-|-----------------------------------------------------------------------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| --------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | metal_apiserver_enabled                                               |           | Enables the deployment of the metal-apiserver                                                                                                 |
 | metal_apiserver_housekeeping_cronjobs_enabled                         |           | Enables housekeeping cronjobs of the metal-apiserver. If enabled, it automatically disables the ones of the metal-api.                        |
 | metal_apiserver_replicas                                              |           | The number of deployed replicas of the metal-apiserver                                                                                        |
@@ -170,6 +170,7 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 | metal_apiserver_static_data_networks                                  |           | Static networks applied during deployment                                                                                                     |
 | metal_apiserver_static_data_ips                                       |           | Static ips applied during deployment                                                                                                          |
 | metal_apiserver_static_data_filesystemlayouts                         |           | Static filesystem layouts applied during deployment                                                                                           |
+| metal_apiserver_static_data_environment                               |           | Static environment applied during deployment                                                                                                  |
 
 ### masterdata-api
 
