@@ -11,7 +11,8 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 ### General
 
 | Name                            | Mandatory | Description                                                                                              |
-|---------------------------------|-----------|----------------------------------------------------------------------------------------------------------|
+| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------- |
+| metal_stack_release_version     |           | Is the release version of metal-stack. This is shown in the version endpoint of the API.                 |
 | metal_check_api_available       |           | Checks whether the metal-api is reachable from the outside after deployment                              |
 | metal_check_api_health_endpoint |           | The endpoint to call if the metal-api is reachable from the outside after deployment                     |
 | metal_set_resource_limits       |           | Deploys metal components with or without resource limits (possibly disable for development environments) |
