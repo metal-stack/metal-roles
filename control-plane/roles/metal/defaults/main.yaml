@@ -1,4 +1,5 @@
 ---
+metal_stack_release_version:
 metal_check_api_available: true
 
 metal_helm_chart_local_path:
@@ -124,6 +125,7 @@ metal_apiserver_static_data_project_members: []
 metal_apiserver_static_data_networks: []
 metal_apiserver_static_data_ips: []
 metal_apiserver_static_data_filesystemlayouts: []
+metal_apiserver_static_data_environment:
 
 # metal-api
 metal_api_image_pull_policy: "{{ metal_control_plane_image_pull_policy }}"
