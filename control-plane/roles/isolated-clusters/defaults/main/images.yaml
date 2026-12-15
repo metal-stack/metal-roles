@@ -8,15 +8,15 @@ isolated_clusters_registry_oci_mirror_config:
     - source: quay.io/calico/cni
       destination: http://registry:5000/calico/cni
       match:
-        semver: ">= v3.29.7"
+        semver: ">= v3.32.4"
     - source: quay.io/calico/node
       destination: http://registry:5000/calico/node
       match:
-        semver: ">= v3.29.7"
+        semver: ">= v3.32.4"
     - source: docker.lightbitslabs.com/lightos-csi/lb-csi-plugin
       destination: http://registry:5000/lightos-csi/lb-csi-plugin
       match:
-        semver: ">= 1.21.0"
+        semver: ">= 1.22.0"
     - source: docker.lightbitslabs.com/lightos-csi/lb-nvme-discovery-client
       destination: http://registry:5000/lightos-csi/lb-nvme-discovery-client
       match:
@@ -24,15 +24,15 @@ isolated_clusters_registry_oci_mirror_config:
     - source: europe-docker.pkg.dev/gardener-project/releases/hyperkube
       destination: http://registry:5000/gardener-project/releases/hyperkube
       match:
-        semver: ">= v1.29.0"
+        semver: ">= v1.32.0"
     - source: europe-docker.pkg.dev/gardener-project/releases/gardener/node-agent
       destination: http://registry:5000/gardener-project/releases/gardener/node-agent
       match:
-        semver: ">= v1.128.7"
+        semver: ">= v1.150.4"
     - source: europe-docker.pkg.dev/gardener-project/releases/gardener/vpn-client
       destination: http://registry:5000/gardener-project/releases/gardener/vpn-client
       match:
-        semver: ">= 0.42.0"
+        semver: ">= 0.51.0"
     - source: europe-docker.pkg.dev/gardener-project/releases/3rd/alpine
       destination: http://registry:5000/gardener-project/releases/3rd/alpine
       match:
@@ -40,7 +40,7 @@ isolated_clusters_registry_oci_mirror_config:
     - source: europe-docker.pkg.dev/gardener-project/releases/gardener/alpine-conntrack
       destination: http://registry:5000/gardener-project/releases/gardener/alpine-conntrack
       match:
-        semver: ">= 3.21.3"
+        semver: ">= 3.24.1"
     - source: europe-docker.pkg.dev/gardener-project/releases/3rd/envoyproxy/envoy
       match:
         all_tags: true
@@ -48,7 +48,7 @@ isolated_clusters_registry_oci_mirror_config:
     - source: europe-docker.pkg.dev/gardener-project/releases/gardener/apiserver-proxy
       destination: http://registry:5000/gardener-project/releases/gardener/apiserver-proxy
       match:
-        semver: ">= v0.19.0"
+        semver: ">= v0.21.0"
     - source: ghcr.io/metal-stack/metallb-health-sidecar
       destination: http://registry:5000/metal-stack/metallb-health-sidecar
       match:
@@ -56,15 +56,15 @@ isolated_clusters_registry_oci_mirror_config:
     - source: ghcr.io/metal-stack/csi-driver-lvm
       destination: http://registry:5000/metal-stack/csi-driver-lvm
       match:
-        semver: ">= v0.8.2"
+        semver: ">= v0.10.0-0"
     - source: ghcr.io/metal-stack/csi-driver-lvm-provisioner
       destination: http://registry:5000/metal-stack/csi-driver-lvm-provisioner
       match:
-        semver: ">= v0.8.2"
+        semver: ">= v0.10.0-0"
     - source: ghcr.io/metal-stack/csi-driver-lvm-controller
       destination: http://registry:5000/metal-stack/csi-driver-lvm-controller
       match:
-        semver: ">= v0.8.2"
+        semver: ">= v0.10.0-0"
     - source: quay.io/metallb/controller
       destination: http://registry:5000/metallb/controller
       match:
@@ -76,55 +76,55 @@ isolated_clusters_registry_oci_mirror_config:
     - source: quay.io/prometheus/blackbox-exporter
       destination: http://registry:5000/prometheus/blackbox-exporter
       match:
-        semver: ">= v0.26.0"
+        semver: ">= v0.28.0"
     - source: quay.io/prometheus/node-exporter
       destination: http://registry:5000/prometheus/node-exporter
       match:
-        semver: ">= v1.9.1"
+        semver: ">= v1.12.1"
     - source: registry.k8s.io/pause
       destination: http://registry:5000/pause
       match:
-        semver: ">= 3.8"
+        semver: ">= 3.10"
     - source: registry.k8s.io/cpa/cpvpa
       destination: http://registry:5000/cpa/cpvpa
       match:
-        semver: ">= v0.8.4"
+        semver: ">= v0.9.0"
     - source: registry.k8s.io/kube-proxy
       destination: http://registry:5000/kube-proxy
       match:
-        semver: ">= v1.29.0"
+        semver: ">= v1.32.0"
     - source: registry.k8s.io/metrics-server/metrics-server
       destination: http://registry:5000/metrics-server/metrics-server
       match:
-        semver: ">= v0.7.2"
+        semver: ">= v0.8.1"
     - source: registry.k8s.io/node-problem-detector/node-problem-detector
       destination: http://registry:5000/node-problem-detector/node-problem-detector
       match:
-        semver: ">= v0.8.22"
+        semver: ">= v0.8.25"
     - source: registry.k8s.io/sig-storage/csi-attacher
       destination: http://registry:5000/sig-storage/csi-attacher
       match:
-        semver: ">= v4.4.0"
+        semver: ">= v4.11.0"
     - source: registry.k8s.io/sig-storage/csi-node-driver-registrar
       destination: http://registry:5000/sig-storage/csi-node-driver-registrar
       match:
-        semver: ">= v2.9.0"
+        semver: ">= v2.17.0"
     - source: registry.k8s.io/sig-storage/csi-provisioner
       destination: http://registry:5000/sig-storage/csi-provisioner
       match:
-        semver: ">= v5.2.0"
+        semver: ">= v5.3.0"
     - source: registry.k8s.io/sig-storage/csi-resizer
       destination: http://registry:5000/sig-storage/csi-resizer
       match:
-        semver: ">= v1.13.2"
+        semver: ">= v2.1.0"
     - source: registry.k8s.io/sig-storage/csi-snapshotter
       destination: http://registry:5000/sig-storage/csi-snapshotter
       match:
-        semver: ">= v8.2.1"
+        semver: ">= v8.6.0"
     - source: registry.k8s.io/sig-storage/snapshot-controller
       destination: http://registry:5000/sig-storage/snapshot-controller
       match:
-        semver: ">= v8.2.1"
+        semver: ">= v8.6.0"
     - source: registry.k8s.io/sig-storage/livenessprobe
       destination: http://registry:5000/sig-storage/livenessprobe
       match:
@@ -132,7 +132,7 @@ isolated_clusters_registry_oci_mirror_config:
     - source: registry.k8s.io/coredns/coredns
       destination: http://registry:5000/coredns/coredns
       match:
-        semver: ">= v1.12.4"
+        semver: ">= v1.14.7"
     - source: europe-docker.pkg.dev/gardener-project/releases/gardener/coredns-config-adapter
       destination: http://registry:5000/gardener-project/releases/gardener/coredns-config-adapter
       match:
@@ -152,7 +152,7 @@ isolated_clusters_registry_oci_mirror_config:
     - source: r.metal-stack.io/droptailer
       destination: http://registry:5000/droptailer
       match:
-        semver: ">= v0.2.19"
+        semver: ">= v0.2.21"
     - source: r.metal-stack.io/node-init
       destination: http://registry:5000/node-init
       match:
@@ -176,29 +176,28 @@ isolated_clusters_registry_oci_mirror_config:
     - source: quay.io/cilium/cilium
       destination: http://registry:5000/cilium/cilium
       match:
-        semver: ">= 1.17.12"
+        semver: ">= 1.19.5"
     - source: quay.io/cilium/operator
       destination: http://registry:5000/cilium/operator
       match:
-        semver: ">= 1.17.12"
+        semver: ">= 1.19.5"
     - source: quay.io/cilium/cilium-envoy
       destination: http://registry:5000/cilium/cilium-envoy
       match:
-        tags:
-          - 'v1.34.12-1765374555-6a93b0bbba8d6dc75b651cbafeedb062b2997716'
+        semver: ">= 1.36.8-0"
     - source: quay.io/cilium/hubble-relay
       destination: http://registry:5000/cilium/hubble-relay
       match:
-        semver: ">= 1.17.12"
+        semver: ">= 1.19.5"
     - source: quay.io/cilium/hubble-ui
       destination: http://registry:5000/cilium/hubble-ui
       match:
-        semver: ">= 0.13.3"
+        semver: ">= 0.13.5"
     - source: quay.io/cilium/hubble-ui-backend
       destination: http://registry:5000/cilium/hubble-ui-backend
       match:
-        semver: ">= 0.13.3"
+        semver: ">= 0.13.5"
     - source: quay.io/cilium/certgen
       destination: http://registry:5000/cilium/certgen
       match:
-        semver: ">= 0.3.2"
+        semver: ">= 0.4.6"
