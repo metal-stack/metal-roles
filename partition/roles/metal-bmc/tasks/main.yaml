@@ -115,6 +115,7 @@
       METAL_BMC_MQ_CLIENT_CERT_KEY_FILE: "{{ metal_bmc_nsq_cert_dir }}/client-key.pem"
       METAL_BMC_MACHINE_TOPIC: "{{ metal_partition_id }}-machine"
       METAL_BMC_CONSOLE_PORT: "{{ metal_bmc_console_port }}"
+      METAL_BMC_CONSOLE_URL: "{{ metal_bmc_console_url | default('', true) }}"
       METAL_BMC_CONSOLE_CA_CERT_FILE: "{{ metal_bmc_console_cert_dir }}/ca.pem"
       METAL_BMC_CONSOLE_CERT_FILE: "{{ metal_bmc_console_cert_dir }}/cert.pem"
       METAL_BMC_CONSOLE_KEY_FILE: "{{ metal_bmc_console_cert_dir }}/key.pem"

@@ -73,6 +73,11 @@ hpa:
 metal_console:
   enabled: {{ metal_console_enabled }}
   replicas: "{{ metal_console_replicas }}"
+  legacy_fallback: {{ metal_console_legacy_fallback }}
+  httpRoute:
+    enabled: {{ metal_console_httproute_enabled }}
+    parentRefs: {{ metal_console_httproute_parent_refs | to_json }}
+    hostnames: {{ metal_console_httproute_hostnames | to_json }}
   tcpRoute:
     enabled: {{ metal_console_tcproute_enabled }}
     parentRefs: {{ metal_console_tcproute_parent_refs | to_json }}
@@ -97,6 +102,7 @@ ports:
   masterdata_api: {{ metal_masterdata_api_port }}
   masterdata_api_metrics: {{ metal_masterdata_api_metrics_port }}
   metal_console: {{ metal_console_port }}
+  metal_console_grpc: {{ metal_console_grpc_port }}
 
 ipam:
   db_host: "{{ metal_ipam_db_address }}"

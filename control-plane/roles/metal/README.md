@@ -208,20 +208,24 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 
 ### metal-console
 
-| Name                                      | Mandatory | Description                                                                      |
-|-------------------------------------------|-----------|----------------------------------------------------------------------------------|
-| metal_console_enabled                     |           | Whether to deploy or not to deploy the metal-console                             |
-| metal_console_replicas                    |           | The number of deployed replicas of the metal-console                             |
-| metal_console_resources                   |           | Sets the given container resources                                               |
-| metal_console_bmc_proxy_certs_ca_cert     |           | The bmc-proxy ca certificate as a string (required if enabled)                   |
-| metal_console_bmc_proxy_certs_server_key  |           | The bmc-proxy server key as a string (required if enabled)                       |
-| metal_console_bmc_proxy_certs_server_pub  |           | The bmc-proxy server public key as a string (required if enabled)                |
-| metal_console_bmc_proxy_certs_client_cert |           | The bmc-proxy client certificate as a string (required if enabled)               |
-| metal_console_bmc_proxy_certs_client_key  |           | The bmc-proxy client key as a string (required if enabled)                       |
-| metal_console_pdb_enabled                 |           | Enables the Pod Disruption Budget for the metal-console                          |
-| metal_console_pdb_min_available           |           | The minimum number of available pods for the metal-console Pod Disruption Budget |
-| metal_console_tcproute_enabled            |           | Deploys a Gateway API TCPRoute exposing the metal-console                        |
-| metal_console_tcproute_parent_refs        |           | List of `parentRefs` (Gateways) the metal-console TCPRoute attaches to           |
+| Name                                      | Mandatory | Description                                                                                     |
+|-------------------------------------------|-----------|-------------------------------------------------------------------------------------------------|
+| metal_console_enabled                     |           | Whether to deploy or not to deploy the metal-console                                            |
+| metal_console_replicas                    |           | The number of deployed replicas of the metal-console                                            |
+| metal_console_resources                   |           | Sets the given container resources                                                              |
+| metal_console_bmc_proxy_certs_ca_cert     |           | The bmc-proxy ca certificate as a string (required if enabled)                                  |
+| metal_console_bmc_proxy_certs_server_key  |           | The bmc-proxy server key as a string (required if enabled)                                      |
+| metal_console_bmc_proxy_certs_server_pub  |           | The bmc-proxy server public key as a string (required if enabled)                               |
+| metal_console_bmc_proxy_certs_client_cert |           | The bmc-proxy client certificate as a string (required if enabled)                              |
+| metal_console_bmc_proxy_certs_client_key  |           | The bmc-proxy client key as a string (required if enabled)                                      |
+| metal_console_pdb_enabled                 |           | Enables the Pod Disruption Budget for the metal-console                                         |
+| metal_console_pdb_min_available           |           | The minimum number of available pods for the metal-console Pod Disruption Budget                |
+| metal_console_tcproute_enabled            |           | Deploys a Gateway API TCPRoute exposing the metal-console                                       |
+| metal_console_tcproute_parent_refs        |           | List of `parentRefs` (Gateways) the metal-console TCPRoute attaches to                          |
+| metal_console_legacy_fallback             |           | Connect to metal-bmc directly for partitions without a metal-bmc console stream                 |
+| metal_console_httproute_enabled           |           | Deploys a Gateway API HTTPRoute for the console streams opened by metal-bmc                     |
+| metal_console_httproute_hostnames         |           | Hostnames of the HTTPRoute, defaults to the metal-apiserver hostnames                           |
+| metal_console_httproute_parent_refs       |           | List of `parentRefs` (Gateways) the HTTPRoute attaches to, defaults to the metal-apiserver ones |
 
 ### ipam
 

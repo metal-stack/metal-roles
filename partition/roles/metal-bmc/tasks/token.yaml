@@ -20,7 +20,7 @@
         user: "{{ _tenant.id }}"
         description: "metal-bmc token {{ inventory_hostname }} in partition {{ metal_partition_id }}"
         expires: "{{ metal_bmc_token_expiration }}"
-        permissions: "{{ metal_bmc_permissions }}"
+        permissions: "{{ metal_bmc_permissions + (metal_bmc_console_permissions if metal_bmc_console_url else []) }}"
       register: _token
 
 - name: Write token to file

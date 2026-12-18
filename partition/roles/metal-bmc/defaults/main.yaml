@@ -41,3 +41,13 @@ metal_bmc_permissions:
         - /metalstack.infra.v2.BMCService/BMCCommandDone
         - /metalstack.infra.v2.BMCService/UpdateBMCInfo
         - /metalstack.infra.v2.BMCService/WaitForBMCCommand
+# console streams to metal-console, disabled when empty.
+# metal-console is usually exposed on the metal-apiserver hostname, set to "{{ metal_bmc_metal_apiserver_url }}" to enable.
+metal_bmc_console_url:
+# added to metal_bmc_permissions when metal_bmc_console_url is set
+metal_bmc_console_permissions:
+  - infra:
+      methods:
+        - /metalstack.infra.v2.BMCService/GetMachineBMC
+        - /metalstack.infra.v2.ConsoleService/WaitForConsoleSession
+        - /metalstack.infra.v2.ConsoleService/Session
