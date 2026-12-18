@@ -39,3 +39,5 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 | metal_bmc_deployment_admin_token         |           | Initial admin token to create infra token for metal-bmc                                        |
 | metal_bmc_token_expiration               |           | The duration of the api token's validity                                                       |
 | metal_bmc_permissions                    |           | API permissions that the metal-bmc needs                                                       |
+| metal_bmc_console_url                    |           | URL of metal-console for console streams opened by metal-bmc, disabled when empty              |
+| metal_bmc_console_permissions            |           | API permissions added to the metal-bmc token when `metal_bmc_console_url` is set               |
