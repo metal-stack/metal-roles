@@ -35,6 +35,7 @@ you define them adequately as well.
 | prometheus_ipmi_exporter_targets                 |           | IPMI exporter targets to scrape from                                                                                                        |
 | prometheus_ipmi_scrape_interval                  |           | The scrape interval for ipmi exporter targets                                                                                               |
 | prometheus_ipmi_scrape_timeout                   |           | The scrape timeout for ipmi exporter targets                                                                                                |
+| prometheus_powerdns_exporter_targets             |           | PowerDNS instances to scrape from                                                                                                           |
 | prometheus_hosts_content                         |           | Available hosts for prometheus                                                                                                              |
 | prometheus_blackbox_exporter_icmp_groups         |           | ICMP groups for the blackbox exporter                                                                                                       |
 | prometheus_blackbox_exporter_metal_api_probe_url |           | metal-api probe URL for the blackbox exporter                                                                                               |
