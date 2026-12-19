@@ -51,6 +51,8 @@ isolated_clusters_envoy_gateway_registry_tls_secret_name: registry-tls-cert
 isolated_clusters_envoy_gateway_replicas: 1
 # UDP session idle timeout of the envoy gateway.
 isolated_clusters_envoy_gateway_udp_session_idle_timeout: 1s
+# The name of operator garden resource to derive the access kubeconfig for the virtual garden.
+isolated_clusters_garden_name: '{{ gardener_defaults_garden_name }}'
 # Label value used for grouping the isolated cluster services.
 isolated_clusters_group_label: '{{ metal_control_plane_stage_name }}'
 # Version of the ingress-nginx helm chart. Required when the ingress controller is enabled.
@@ -299,6 +301,4 @@ isolated_clusters_registry_oci_mirror_image_tag: null
 isolated_clusters_registry_storage_class_name: null
 # Size of the registry persistent volume.
 isolated_clusters_registry_storage_size: 100Gi
-# Kubeconfig content for accessing the virtual garden. Read from the garden-access secret by default.
-isolated_clusters_virtual_garden_kubeconfig: '{{ lookup(''k8s'', api_version=''v1'', kind=''Secret'', namespace=''garden'', resource_name=''garden-kubeconfig-for-admin'').get(''data'', {}).get(''kubeconfig'') | b64decode }}'
 ```

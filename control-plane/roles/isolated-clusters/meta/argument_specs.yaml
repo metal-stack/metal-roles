@@ -3,9 +3,9 @@ argument_specs:
   main:
     short_description: Deploys services (NTP, DNS, registry, ingress) for isolated partition clusters
     options:
-      isolated_clusters_virtual_garden_kubeconfig:
+      isolated_clusters_garden_name:
         type: str
-        description: Kubeconfig content for accessing the virtual garden. Read from the garden-access secret by default.
+        description: The name of operator garden resource to derive the access kubeconfig for the virtual garden.
       isolated_clusters_group_label:
         type: str
         description: Label value used for grouping the isolated cluster services.
