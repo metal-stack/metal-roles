@@ -5,32 +5,54 @@ import calendar
 import ipaddress
 import json
 import os
-import re
+import string
 import sys
 import tempfile
 import time
 
 HEADER = "address,hwaddr,client_id,valid_lifetime,expire,subnet_id,fqdn_fwd,fqdn_rev,hostname,state,user_context"
 
-MAC = re.compile(r"^[0-9a-f]{2}(:[0-9a-f]{2}){5}$")
-DATE = re.compile(r"^\d \d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}$")
-HEX_ID = re.compile(r"^[0-9a-fA-F]{1,2}(:[0-9a-fA-F]{1,2})*$")
-ESCAPE = re.compile(r"\\([0-7]{3}|.)", re.DOTALL)
+
+def parse_octets(value):
+    """Parses octets like ac:1f:6b:35:ac:62, returns None if the value has another format."""
+    octets = value.split(":")
+    if not all(len(octet) in (1, 2) and all(c in string.hexdigits for c in octet) for octet in octets):
+        return None
+    return bytes(int(octet, 16) for octet in octets)
+
+
+def unescape(value):
+    """Resolves the escapes of the isc-dhcp-server, which are three octal digits or a single character."""
+    result, i = "", 0
+    while i < len(value):
+        octal = value[i + 1:i + 4]
+        if value[i] != "\\" or i + 1 == len(value):
+            result += value[i]
+            i += 1
+        elif len(octal) == 3 and all(c in string.octdigits for c in octal):
+            result += chr(int(octal, 8))
+            i += 4
+        else:
+            result += value[i + 1]
+            i += 2
+    return result
 
 
 def parse_uid(value):
     if value.startswith('"') and value.endswith('"') and len(value) > 1:
-        unescaped = ESCAPE.sub(lambda m: chr(int(m[1], 8)) if len(m[1]) == 3 else m[1], value[1:-1])
-        return unescaped.encode("latin-1")
-    if HEX_ID.match(value):
-        return bytes(int(octet, 16) for octet in value.split(":"))
-    raise ValueError(f"unsupported uid: {value}")
+        return unescape(value[1:-1]).encode("latin-1")
+    uid = parse_octets(value)
+    if uid is None:
+        raise ValueError(f"unsupported uid: {value}")
+    return uid
 
 
 def parse_date(value):
-    if not DATE.match(value):
+    # <weekday> <date> <time>
+    tokens = value.split()
+    if len(tokens) != 3:
         raise ValueError(f"unsupported date: {value}")
-    return calendar.timegm(time.strptime(value[2:], "%Y/%m/%d %H:%M:%S"))
+    return calendar.timegm(time.strptime(" ".join(tokens[1:]), "%Y/%m/%d %H:%M:%S"))
 
 
 def parse(text):
@@ -69,12 +91,12 @@ def select(leases, now):
         if ends <= now:
             skipped["expired"].append(ip)
             continue
-        mac = lease.get("hardware ethernet", "").lower()
-        if not MAC.match(mac):
+        mac = parse_octets(lease.get("hardware ethernet", ""))
+        if mac is None or len(mac) != 6:
             skipped["without mac"].append(ip)
             continue
         selected.append({
-            "ip": ip, "mac": mac, "starts": starts, "ends": ends,
+            "ip": ip, "mac": mac.hex(":"), "starts": starts, "ends": ends,
             "uid": parse_uid(lease["uid"]) if "uid" in lease else b"",
         })
     return selected, skipped
