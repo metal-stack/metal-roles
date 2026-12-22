@@ -1,6 +1,6 @@
 ---
 kea_image_name: docker.cloudsmith.io/isc/docker/kea-dhcp4
-kea_image_tag: 2.6.0
+kea_image_tag: 3.0.5
 kea_docker_log_driver: json-file
 
 kea_config_host_dir: /etc/kea

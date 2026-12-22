@@ -22,7 +22,7 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 | kea_listening_interfaces |           | The interfaces to serve DHCP on                                                                                                      |
 | kea_default_lease_time   |           | The lease time in seconds if the client does not ask for a specific one                                                              |
 | kea_max_lease_time       |           | The maximum lease time in seconds, must not be lower than the default lease time                                                     |
-| kea_subnets              | yes       | The subnets to lease addresses from, see [subnet4](https://kea.readthedocs.io/en/kea-2.6.0/arm/dhcp4-srv.html). The `id` is required |
+| kea_subnets              | yes       | The subnets to lease addresses from, see [subnet4](https://kea.readthedocs.io/en/kea-3.0.5/arm/dhcp4-srv.html). The `id` is required |
 | kea_global_options       |           | The options for all subnets in the format of `option-data`                                                                           |
 | kea_option_definitions   |           | The definitions of custom options in the format of `option-def`                                                                      |
 | kea_config_overrides     |           | Merged into the `Dhcp4` section of the generated kea config. Lists are replaced                                                      |
