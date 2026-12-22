@@ -1,0 +1,17 @@
+{% set config = {
+  "authoritative": true,
+  "interfaces-config": {
+    "interfaces": kea_listening_interfaces,
+    "service-sockets-max-retries": 60,
+    "service-sockets-retry-wait-time": 5000,
+  },
+  "lease-database": {"type": "memfile", "persist": true, "name": "/var/lib/kea/kea-leases4.csv"},
+  "sanity-checks": {"lease-checks": "fix-del"},
+  "valid-lifetime": kea_default_lease_time | int,
+  "max-valid-lifetime": kea_max_lease_time | int,
+  "option-def": kea_option_definitions,
+  "option-data": kea_global_options,
+  "subnet4": kea_subnets,
+  "loggers": [{"name": "kea-dhcp4", "severity": "INFO", "output_options": [{"output": "stdout"}]}],
+} %}
+{{ {"Dhcp4": config | combine(kea_config_overrides, recursive=True)} | to_nice_json }}

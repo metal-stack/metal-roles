@@ -1,0 +1,85 @@
+---
+- name: Create temporary directory for the lease migration
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: kea-migration-
+  register: _kea_migration_dir
+
+- name: Migrate leases
+  block:
+    - name: Copy migration script
+      ansible.builtin.copy:
+        src: isc-to-kea-leases.py
+        dest: "{{ _kea_migration_dir.path }}/isc-to-kea-leases.py"
+        mode: "0644"
+
+    # finds out about problems while the isc-dhcp-server is still running
+    - name: Try to convert the leases
+      ansible.builtin.command: >-
+        python3 {{ _kea_migration_dir.path }}/isc-to-kea-leases.py {{ kea_isc_lease_file }} {{ _kea_migration_dir.path }}/kea-leases4.csv
+      changed_when: false
+
+    - name: Replace the isc-dhcp-server by kea
+      block:
+        # masked, such that it is not started again by accident, e.g. by the dhcp role or a package update
+        - name: Stop and mask the isc-dhcp-server
+          ansible.builtin.systemd:
+            name: "{{ kea_isc_service_name }}"
+            state: stopped
+            masked: true
+
+        - name: Convert the leases
+          ansible.builtin.command: >-
+            python3 {{ _kea_migration_dir.path }}/isc-to-kea-leases.py {{ kea_isc_lease_file }} {{ kea_lease_host_dir }}/kea-leases4.csv
+          register: _kea_conversion
+          changed_when: true
+
+        - name: Deploy kea
+          ansible.builtin.include_tasks: service.yaml
+
+        - name: Ensure that kea is able to serve the clients
+          ansible.builtin.assert:
+            fail_msg: "kea is not able to listen on all interfaces, check the logs of kea"
+            quiet: true
+            that:
+              - "'SOCKET_FAIL' not in _kea_logs.stdout"
+              - "'SOCKETS_FAILED' not in _kea_logs.stdout"
+              - "'NO_SOCKETS_OPEN' not in _kea_logs.stdout"
+
+        - name: Print migrated leases
+          ansible.builtin.debug:
+            msg: "{{ _kea_conversion.stdout | from_json }}"
+      rescue:
+        - name: Check if the kea service was deployed
+          ansible.builtin.stat:
+            path: /etc/systemd/system/kea.service
+          register: _kea_unit
+
+        - name: Stop and disable kea
+          ansible.builtin.systemd:
+            name: kea
+            state: stopped
+            enabled: false
+          when: _kea_unit.stat.exists
+
+        # there were no kea leases before the migration, a leftover would prevent the next attempt
+        - name: Remove the kea leases
+          ansible.builtin.file:
+            path: "{{ kea_lease_host_dir }}/kea-leases4.csv{{ item }}"
+            state: absent
+          loop: ["", ".1", ".2", ".completed", ".output", ".pid"]
+
+        - name: Start the isc-dhcp-server again
+          ansible.builtin.systemd:
+            name: "{{ kea_isc_service_name }}"
+            masked: false
+            state: started
+
+        - name: Report the failed migration
+          ansible.builtin.fail:
+            msg: "The migration to kea failed, {{ kea_isc_service_name }} is running again. Failed task: {{ ansible_failed_task.name }}: {{ ansible_failed_result.msg | default('') }}"
+  always:
+    - name: Remove temporary directory
+      ansible.builtin.file:
+        path: "{{ _kea_migration_dir.path }}"
+        state: absent

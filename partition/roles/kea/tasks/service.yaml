@@ -1,0 +1,27 @@
+---
+- name: Deploy kea service
+  ansible.builtin.include_role:
+    name: ansible-common/roles/systemd-docker-service
+  vars:
+    systemd_service_name: kea
+    systemd_external_config_changed: "{{ _kea_config is changed }}"
+    systemd_docker_image_name: "{{ kea_image_name }}"
+    systemd_docker_image_tag: "{{ kea_image_tag }}"
+    systemd_docker_network: host
+    systemd_docker_cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    systemd_docker_volumes:
+      - "{{ kea_config_host_dir }}:/etc/kea:ro"
+      - "{{ kea_lease_host_dir }}:/var/lib/kea"
+    systemd_docker_entrypoint: kea-dhcp4
+    systemd_docker_command: -c /etc/kea/kea-dhcp4.conf
+    systemd_docker_log_driver: "{{ kea_docker_log_driver }}"
+
+- name: Wait for kea to be started
+  ansible.builtin.command: docker logs kea.service
+  register: _kea_logs
+  until: "'DHCP4_STARTED' in _kea_logs.stdout"
+  retries: 15
+  delay: 2
+  changed_when: false

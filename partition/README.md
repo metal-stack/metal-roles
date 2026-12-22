@@ -36,6 +36,7 @@ You can look up all the default values [here](partition-defaults/main.yaml).
 | [bmc-proxy](roles/bmc-proxy)                 | Deploys a bmc-proxy                         |
 | [dhcp](roles/dhcp)                           | Deploys a dhcp server                       |
 | [dhcp-relay](roles/dhcp-relay)               | Deploys a dhcp-relay                        |
+| [kea](roles/kea)                             | Deploys a kea dhcp server                   |
 | [metal-bmc](roles/metal-bmc)                 | Deploys metal-bmc                           |
 | [metal-core](roles/metal-core)               | Deploys metal-core                          |
 | [pixiecore](roles/pixiecore)                 | Deploys pixiecore                           |
