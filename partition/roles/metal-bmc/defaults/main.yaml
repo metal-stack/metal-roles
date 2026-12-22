@@ -24,7 +24,9 @@ metal_bmc_additional_volume_mounts: []
 metal_bmc_docker_network:
 metal_bmc_docker_log_driver: json-file
 
-metal_bmc_lease_file: /var/lib/dhcp/dhcpd.leases
+# format of the dhcp lease file, either isc or kea
+metal_bmc_lease_format: isc
+metal_bmc_lease_file: "{{ '/var/lib/kea/kea-leases4.csv' if metal_bmc_lease_format == 'kea' else '/var/lib/dhcp/dhcpd.leases' }}"
 metal_bmc_report_interval: 5m
 
 metal_bmc_metal_apiserver_url: "{{ defaults_partition_metal_apiserver_url }}"

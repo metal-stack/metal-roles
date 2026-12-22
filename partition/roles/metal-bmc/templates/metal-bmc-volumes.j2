@@ -1,4 +1,9 @@
+{% if metal_bmc_lease_format == 'kea' %}
+{# kea moves its leases to files next to the lease file, so the whole directory is required #}
+- {{ metal_bmc_lease_file | dirname }}:{{ metal_bmc_lease_file | dirname }}:ro
+{% else %}
 - /var/lib/dhcp:/var/lib/dhcp:ro
+{% endif %}
 {% for volume_mount in metal_bmc_additional_volume_mounts %}
 - {{ volume_mount }}
 {% endfor %}
