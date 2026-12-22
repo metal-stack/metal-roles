@@ -18,7 +18,6 @@
       - metal_bmc_console_ca_cert is not none
       - metal_bmc_console_cert is not none
       - metal_bmc_console_key is not none
-      - metal_bmc_lease_format in ["isc", "kea"]
 
 - name: Create metal-bmc etc directory
   ansible.builtin.file:
@@ -99,7 +98,6 @@
     systemd_service_environment:
       TZ: "{{ metal_partition_timezone }}"
       METAL_BMC_LEASE_FILE: "{{ metal_bmc_lease_file }}"
-      METAL_BMC_LEASE_FORMAT: "{{ metal_bmc_lease_format }}"
       METAL_BMC_PARTITION_ID: "{{ metal_partition_id }}"
       METAL_BMC_METAL_APISERVER_URL: "{{ metal_bmc_metal_apiserver_url }}"
       METAL_BMC_METAL_APISERVER_TOKEN_FILE: "{{ metal_bmc_etc_dir }}/{{ metal_bmc_metal_apiserver_token_filename }}"

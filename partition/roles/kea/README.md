@@ -37,13 +37,13 @@ You can look up all the default values of this role [here](defaults/main.yaml).
 The active leases are taken over, so clients keep their addresses and no address is assigned twice.
 
 1. Rewrite the variables of the `dhcp` role as described in [Variables of the `dhcp` role](#variables-of-the-dhcp-role).
-2. Replace the `dhcp` role by the `kea` role in your playbook and configure the `metal-bmc` to read the leases of kea. This requires a `metal-bmc` version that supports `METAL_BMC_LEASE_FORMAT`. If both run on the same host:
+2. Replace the `dhcp` role by the `kea` role in your playbook and configure the `metal-bmc` to read the leases of kea. This requires a `metal-bmc` version that supports the lease file format of kea. If both run on the same host:
 
    ```yaml
    - hosts: mgmt_servers
      vars:
        kea_migrate_isc_leases: true
-       metal_bmc_lease_format: kea
+       metal_bmc_lease_file: /var/lib/kea/kea-leases4.csv
      roles:
        - metal-roles/partition/roles/kea
        - metal-roles/partition/roles/metal-bmc
@@ -144,4 +144,4 @@ mv /var/lib/dhcp/dhcpd.leases.bak /var/lib/dhcp/dhcpd.leases
 systemctl unmask isc-dhcp-server
 ```
 
-Afterwards deploy the `dhcp` role and the `metal-bmc` role with `metal_bmc_lease_format: isc` again.
+Afterwards deploy the `dhcp` role and the `metal-bmc` role with the default `metal_bmc_lease_file` again.
