@@ -3,6 +3,7 @@
 
 Kea keeps running on a stale socket when a listening interface gets recreated (e.g. swss restart or config reload).
 So it is restarted unless it has a packet socket bound to the current ifindex of every listening interface.
+Interfaces that are not running or have no address are ignored, because kea retries to open these sockets on its own.
 If the interface reappears while systemd still stops kea, systemd does not start it again, so this is done here, too.
 """
 import argparse
@@ -12,6 +13,9 @@ import sys
 import time
 
 SERVICE = "kea.service"
+IFF_UP = 0x1
+# has to be longer than service-sockets-retry-wait-time of kea, so that kea can open its sockets on its own
+RECHECK_SECONDS = 10
 
 
 def run(*command):
@@ -25,6 +29,21 @@ def read_ifindex(interface):
             return int(f.read())
     except OSError:
         return None
+
+
+def is_usable(interface):
+    """Returns whether kea is able to open a socket on the interface, it has to be running and to have an address."""
+    try:
+        with open(f"/sys/class/net/{interface}/flags", encoding="ascii") as f:
+            flags = int(f.read(), 16)
+        with open(f"/sys/class/net/{interface}/operstate", encoding="ascii") as f:
+            operstate = f.read().strip()
+    except OSError:
+        return False
+    # same condition as for the RUNNING flag, which is not part of the flags in sysfs
+    if not flags & IFF_UP or operstate not in ("up", "unknown"):
+        return False
+    return bool(run("ip", "-4", "-o", "address", "show", "dev", interface).stdout.strip())
 
 
 def socket_inodes(pids):
@@ -64,7 +83,7 @@ def find_problem(interfaces):
         with open("/proc/net/packet", encoding="ascii") as f:
             bound = bound_ifindexes(f.read(), inodes)
         for interface, ifindex in ifindexes.items():
-            if ifindex is not None and ifindex not in bound:
+            if ifindex is not None and ifindex not in bound and is_usable(interface):
                 return f"kea has no socket on {interface} (ifindex {ifindex})"
 
     elif state in ("inactive", "failed"):
@@ -83,8 +102,8 @@ def main():
     if find_problem(interfaces) is None:
         return 0
 
-    # kea might just be starting or stopping, so look again before restarting it
-    time.sleep(5)
+    # kea might just be starting, stopping or waiting for its next retry, so look again before restarting it
+    time.sleep(RECHECK_SECONDS)
     problem = find_problem(interfaces)
     if problem is None:
         return 0

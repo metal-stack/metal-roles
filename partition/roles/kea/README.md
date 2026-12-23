@@ -13,7 +13,7 @@ On SONiC, make sure that no other service serves DHCP on the listening interface
 Kea does not notice when a listening interface gets deleted or recreated, for example when SONiC restarts `swss`. It keeps running without receiving any requests. For this reason:
 
 - The service is bound to the systemd device units of the listening interfaces. It starts when all of them exist and stops when one of them disappears.
-- A timer restarts the service if kea has no packet socket bound to the current ifindex of a listening interface. It also starts the service if it is stopped although all listening interfaces exist, because systemd does not start it again if an interface is recreated while the service is still stopping. Restarts are logged to the `kea-socket-check` journal. The timer is disabled if `dhcp-socket-type` is set to `udp`.
+- A timer restarts the service if kea has no packet socket bound to the current ifindex of a listening interface. Interfaces that are not running or have no IPv4 address are ignored, because kea retries to open these sockets on its own. It also starts the service if it is stopped although all listening interfaces exist, because systemd does not start it again if an interface is recreated while the service is still stopping. Restarts are logged to the `kea-socket-check` journal. The timer is disabled if `dhcp-socket-type` is set to `udp`.
 
 To stop kea for maintenance, stop `kea-socket-check.timer` as well.
 
