@@ -1,4 +1,14 @@
 ---
+- name: Check for a unit of the isc-dhcp-server in the systemd config directory
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/{{ kea_isc_service_name }}.service"
+  register: _kea_isc_unit
+
+# units in this directory cannot be masked, because the mask would be placed there, too
+- name: Decide whether the isc-dhcp-server can be masked
+  ansible.builtin.set_fact:
+    _kea_isc_maskable: "{{ not _kea_isc_unit.stat.exists or _kea_isc_unit.stat.lnk_target | default('') == '/dev/null' }}"
+
 - name: Create temporary directory for the lease migration
   ansible.builtin.tempfile:
     state: directory
@@ -22,11 +32,12 @@
     - name: Replace the isc-dhcp-server by kea
       block:
         # masked, such that it is not started again by accident, e.g. by the dhcp role or a package update
-        - name: Stop and mask the isc-dhcp-server
+        - name: Stop and mask or disable the isc-dhcp-server
           ansible.builtin.systemd:
             name: "{{ kea_isc_service_name }}"
             state: stopped
-            masked: true
+            masked: "{{ true if _kea_isc_maskable | bool else omit }}"
+            enabled: "{{ omit if _kea_isc_maskable | bool else false }}"
 
         - name: Convert the leases
           ansible.builtin.command: >-
@@ -72,7 +83,8 @@
         - name: Start the isc-dhcp-server again
           ansible.builtin.systemd:
             name: "{{ kea_isc_service_name }}"
-            masked: false
+            masked: "{{ false if _kea_isc_maskable | bool else omit }}"
+            enabled: "{{ omit if _kea_isc_maskable | bool else true }}"
             state: started
 
         - name: Report the failed migration
