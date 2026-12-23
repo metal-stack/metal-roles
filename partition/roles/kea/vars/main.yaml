@@ -1,0 +1,3 @@
+---
+# kea also accepts "*" and "<interface>/<address>" as listening interfaces
+_kea_interface_names: "{{ kea_listening_interfaces | map('regex_replace', '/.*$', '') | reject('equalto', '*') | unique | list }}"

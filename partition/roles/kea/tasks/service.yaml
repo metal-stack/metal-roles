@@ -1,0 +1,42 @@
+---
+# the names of the units contain escaped characters if the interface names do
+- name: Get device units of the listening interfaces
+  ansible.builtin.command: systemd-escape --path --suffix=device {{ _kea_interface_names | map('regex_replace', '^', '/sys/subsystem/net/devices/') | map('quote') | join(' ') }}
+  register: _kea_device_units
+  changed_when: false
+  when: _kea_interface_names | length > 0
+
+- name: Deploy kea service
+  ansible.builtin.include_role:
+    name: ansible-common/roles/systemd-docker-service
+  vars:
+    systemd_service_name: kea
+    # kea does not notice when a listening interface gets deleted or recreated (e.g. swss restart or config reload)
+    # so the service is stopped together with the interface and started again when the interface reappears
+    systemd_service_after: "docker.service {{ _kea_device_units.stdout | default('') }}"
+    systemd_service_bindsto: "{{ _kea_device_units.stdout | default('') }}"
+    systemd_service_wantedby: "{{ _kea_device_units.stdout | default('multi-user.target') }}"
+    systemd_external_config_changed: "{{ _kea_config is changed }}"
+    systemd_docker_image_name: "{{ kea_image_name }}"
+    systemd_docker_image_tag: "{{ kea_image_tag }}"
+    systemd_docker_network: host
+    systemd_docker_cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    systemd_docker_volumes:
+      - "{{ kea_config_host_dir }}:/etc/kea:ro"
+      - "{{ kea_lease_host_dir }}:/var/lib/kea"
+    systemd_docker_entrypoint: kea-dhcp4
+    # a list, because ansible-common before v0.11.1 splits a string into its characters
+    systemd_docker_command:
+      - -c
+      - /etc/kea/kea-dhcp4.conf
+    systemd_docker_log_driver: "{{ kea_docker_log_driver }}"
+
+- name: Wait for kea to be started
+  ansible.builtin.command: docker logs kea.service
+  register: _kea_logs
+  until: "'DHCP4_STARTED' in _kea_logs.stdout"
+  retries: 15
+  delay: 2
+  changed_when: false

@@ -1,0 +1,50 @@
+---
+kea_image_name: docker.cloudsmith.io/isc/docker/kea-dhcp4
+kea_image_tag: 3.0.5
+kea_docker_log_driver: json-file
+
+kea_config_host_dir: /etc/kea
+kea_lease_host_dir: /var/lib/kea
+
+kea_listening_interfaces:
+  - vlan4000
+
+kea_default_lease_time: 172800
+kea_max_lease_time: 345600
+
+# the following variables are written in the format of the kea config
+kea_subnets: []
+# examples:
+# - id: 1
+#   subnet: 10.0.1.0/24
+#   pools:
+#     - pool: 10.0.1.10 - 10.0.1.250
+#   option-data:
+#     - name: routers
+#       data: 10.0.1.1
+#   reservations:
+#     - hw-address: aa:bb:cc:dd:ee:ff
+#       ip-address: 10.0.1.5
+#       hostname: r01mgmtleaf01
+
+kea_global_options: []
+# examples:
+# - name: ztp_provisioning_script_url
+#   data: "http://{{ ansible_host }}/user.sh"
+
+kea_option_definitions: []
+# examples:
+# - name: ztp_provisioning_script_url
+#   code: 239
+#   type: string
+
+# merged into the Dhcp4 section of the generated config, lists are replaced
+kea_config_overrides: {}
+
+# how often the sockets of kea are checked against the listening interfaces
+kea_socket_check_interval: 30s
+
+# migrates the active leases of the isc-dhcp-server once and replaces it by kea
+kea_migrate_isc_leases: false
+kea_isc_lease_file: /var/lib/dhcp/dhcpd.leases
+kea_isc_service_name: isc-dhcp-server

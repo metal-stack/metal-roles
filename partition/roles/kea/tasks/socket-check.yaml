@@ -1,0 +1,36 @@
+---
+- name: Copy socket check
+  ansible.builtin.copy:
+    src: kea-socket-check.py
+    dest: /usr/bin/kea-socket-check.py
+    mode: "0755"
+
+- name: Render socket check units
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - src: kea-socket-check.service.j2
+      dest: /etc/systemd/system/kea-socket-check.service
+    - src: kea-socket-check.timer.j2
+      dest: /etc/systemd/system/kea-socket-check.timer
+  loop_control:
+    label: "{{ item.dest }}"
+  register: _kea_socket_check
+
+- name: Stop socket check timer on change
+  ansible.builtin.systemd:
+    name: kea-socket-check.timer
+    state: stopped
+    daemon_reload: true
+  when: _kea_socket_check is changed # noqa: no-handler
+
+# udp sockets are not bound to an interface index, so the check would restart kea over and over again
+- name: Socket check timer must be running if kea uses raw sockets
+  ansible.builtin.systemd:
+    name: kea-socket-check.timer
+    enabled: "{{ _kea_uses_raw_sockets }}"
+    state: "{{ 'started' if _kea_uses_raw_sockets else 'stopped' }}"
+  vars:
+    _kea_uses_raw_sockets: "{{ ((kea_config_overrides['interfaces-config'] | default({}))['dhcp-socket-type'] | default('raw')) != 'udp' }}"

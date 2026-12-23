@@ -1,0 +1,52 @@
+---
+# has to run after the metal-bmc was switched to the leases of kea
+- name: Check for leases of the isc-dhcp-server
+  ansible.builtin.stat:
+    path: "{{ kea_isc_lease_file }}"
+  register: _kea_isc_lease_file
+
+- name: Finalize the migration
+  when: _kea_isc_lease_file.stat.exists
+  block:
+    - name: Check state of the dhcp services
+      ansible.builtin.command: systemctl is-active {{ item }} # noqa: command-instead-of-module
+      loop:
+        - "{{ kea_isc_service_name }}"
+        - kea
+      register: _kea_services
+      changed_when: false
+      failed_when: false
+
+    - name: Check for the metal-bmc service
+      ansible.builtin.stat:
+        path: /etc/systemd/system/metal-bmc.service
+      register: _kea_metal_bmc_unit
+
+    - name: Check if the metal-bmc reads the leases of kea
+      ansible.builtin.command: grep --quiet --fixed-strings METAL_BMC_LEASE_FILE={{ kea_lease_host_dir }}/kea-leases4.csv /etc/systemd/system/metal-bmc.service
+      register: _kea_metal_bmc_lease_file
+      changed_when: false
+      failed_when: _kea_metal_bmc_lease_file.rc > 1
+      when: _kea_metal_bmc_unit.stat.exists
+
+    - name: Check for an existing backup
+      ansible.builtin.stat:
+        path: "{{ kea_isc_lease_file }}.bak"
+      register: _kea_isc_backup
+
+    - name: Ensure that the leases of the isc-dhcp-server are not used anymore
+      ansible.builtin.assert:
+        fail_msg: >-
+          {{ kea_isc_lease_file }} cannot be moved: {{ kea_isc_service_name }} has to be stopped, kea has to be running, the metal-bmc
+          has to be deployed with metal_bmc_lease_file set to {{ kea_lease_host_dir }}/kea-leases4.csv and {{ kea_isc_lease_file }}.bak must not exist.
+        quiet: true
+        that:
+          - _kea_services.results[0].stdout != "active"
+          - _kea_services.results[1].stdout == "active"
+          - not _kea_metal_bmc_unit.stat.exists or _kea_metal_bmc_lease_file.rc == 0
+          - not _kea_isc_backup.stat.exists
+
+    - name: Move the leases of the isc-dhcp-server to a backup file
+      ansible.builtin.command: mv {{ kea_isc_lease_file }} {{ kea_isc_lease_file }}.bak
+      args:
+        creates: "{{ kea_isc_lease_file }}.bak"

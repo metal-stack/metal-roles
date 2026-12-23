@@ -1,4 +1,8 @@
-- /var/lib/dhcp:/var/lib/dhcp:ro
+{# the whole directory is required because kea moves its leases to files next to the lease file #}
+{% set lease_dir = metal_bmc_lease_file | dirname %}
+{% if metal_bmc_additional_volume_mounts | select('search', ':' ~ (lease_dir | regex_escape) ~ '(:|$)') | list | length == 0 %}
+- {{ lease_dir }}:{{ lease_dir }}:ro
+{% endif %}
 {% for volume_mount in metal_bmc_additional_volume_mounts %}
 - {{ volume_mount }}
 {% endfor %}

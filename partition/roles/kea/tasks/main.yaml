@@ -1,0 +1,85 @@
+---
+- name: Gather switch facts
+  switch_facts:
+
+- name: Check if the switch os is supported
+  ansible.builtin.assert:
+    fail_msg: "the kea role does not support Cumulus Linux, use the dhcp role instead"
+    quiet: true
+    that:
+      - not metal_stack_switch_os_is_cumulus
+
+- name: Check mandatory variables for this role are set
+  ansible.builtin.assert:
+    fail_msg: "not all mandatory variables given, check role documentation"
+    quiet: true
+    that:
+      - kea_listening_interfaces | type_debug == "list"
+      - kea_listening_interfaces | length > 0
+      - kea_subnets | length > 0
+      # generated ids would change with the order of the subnets, but the leases refer to them
+      - kea_subnets | selectattr("id", "undefined") | list | length == 0
+
+- name: Check for leases of the isc-dhcp-server
+  ansible.builtin.stat:
+    path: "{{ kea_isc_lease_file }}"
+  register: _kea_isc_lease_file
+
+- name: Check for leases of kea
+  ansible.builtin.stat:
+    path: "{{ kea_lease_host_dir }}/kea-leases4.csv{{ item }}"
+  loop: ["", ".1", ".2", ".completed"]
+  register: _kea_lease_files
+
+- name: Check if the isc-dhcp-server is running
+  ansible.builtin.command: systemctl is-active {{ kea_isc_service_name }} # noqa: command-instead-of-module
+  register: _kea_isc_active
+  changed_when: false
+  failed_when: false
+
+- name: Decide whether leases have to be migrated
+  ansible.builtin.set_fact:
+    _kea_migrate: "{{ kea_migrate_isc_leases | bool and _kea_isc_lease_file.stat.exists and not (_kea_lease_files.results | map(attribute='stat.exists') is any) }}"
+
+- name: Ensure that no other dhcp server is running
+  ansible.builtin.assert:
+    fail_msg: >-
+      {{ kea_isc_service_name }} is still running. Set kea_migrate_isc_leases to migrate from it, this requires that
+      {{ kea_isc_lease_file }} exists and that there are no kea leases in {{ kea_lease_host_dir }} yet.
+    quiet: true
+    that:
+      - _kea_migrate | bool or _kea_isc_active.stdout != "active"
+
+- name: Create kea directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ kea_config_host_dir }}"
+    - "{{ kea_lease_host_dir }}"
+
+- name: Pull kea image
+  ansible.builtin.command: docker pull {{ kea_image_name }}:{{ kea_image_tag }}
+  register: _kea_pull
+  changed_when: "'Downloaded newer image' in _kea_pull.stdout"
+
+- name: Render kea config
+  ansible.builtin.template:
+    src: kea-dhcp4.conf.j2
+    dest: "{{ kea_config_host_dir }}/kea-dhcp4.conf"
+    mode: "0644"
+    # the host network is required because kea also checks if the interfaces exist
+    validate: "docker run --rm --network host --volume %s:/kea-dhcp4.conf:ro --entrypoint kea-dhcp4 {{ kea_image_name }}:{{ kea_image_tag }} -t /kea-dhcp4.conf"
+  register: _kea_config
+
+- name: Migrate from the isc-dhcp-server
+  ansible.builtin.include_tasks: migrate.yaml
+  when: _kea_migrate | bool
+
+- name: Deploy kea
+  ansible.builtin.include_tasks: service.yaml
+  when: not _kea_migrate | bool
+
+- name: Deploy socket check
+  ansible.builtin.include_tasks: socket-check.yaml
