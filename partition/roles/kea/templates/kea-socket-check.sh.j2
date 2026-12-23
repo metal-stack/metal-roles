@@ -1,0 +1,49 @@
+#!/bin/sh
+# kea keeps running on a stale socket when a listening interface gets recreated (e.g. swss restart or config reload).
+# So it is restarted unless it has a packet socket bound to the current ifindex of every listening interface.
+# If the interface reappears while systemd still stops kea, systemd does not start it again, so this is done here, too.
+service="kea.service"
+interfaces="{{ _kea_interface_names | join(' ') }}"
+
+bound_to() {
+    for pid in $pids; do
+        for inode in $(find "/proc/$pid/fd" -lname 'socket:*' -printf '%l\n' 2>/dev/null | tr -dc '0-9\n'); do
+            awk -v inode="$inode" -v ifindex="$1" 'NR > 1 && $9 == inode && $5 == ifindex { found = 1 } END { exit !found }' /proc/net/packet && return 0
+        done
+    done
+    return 1
+}
+
+# prints the reason why kea has to be restarted, if there is any
+find_problem() {
+    case "$(systemctl is-active "$service")" in
+    active)
+        top=$(docker top "$service" -eo pid 2>/dev/null) || return 0
+        pids=$(echo "$top" | tail -n +2)
+
+        for iface in $interfaces; do
+            ifindex=$(cat "/sys/class/net/$iface/ifindex" 2>/dev/null) || continue
+            bound_to "$ifindex" && continue
+            echo "kea has no socket on $iface (ifindex $ifindex)"
+            return 0
+        done
+        ;;
+    inactive | failed)
+        systemctl --quiet is-enabled "$service" || return 0
+        for iface in $interfaces; do
+            [ -e "/sys/class/net/$iface" ] || return 0
+        done
+        echo "kea is stopped although all listening interfaces exist"
+        ;;
+    esac
+}
+
+[ -n "$(find_problem)" ] || exit 0
+
+# kea might just be starting or stopping, so look again before restarting it
+sleep 5
+problem=$(find_problem)
+[ -n "$problem" ] || exit 0
+
+echo "$problem, restarting $service"
+systemctl restart "$service"

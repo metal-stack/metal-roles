@@ -1,6 +1,8 @@
 import json
+import os
 import unittest
 
+import yaml
 from ansible.template import Templar
 
 from test import read_template_file
@@ -35,3 +37,14 @@ class KeaConfig(unittest.TestCase):
         self.assertEqual("udp", config["interfaces-config"]["dhcp-socket-type"])
         self.assertEqual(["vlan4000"], config["interfaces-config"]["interfaces"])
         self.assertEqual(5, config["valid-lifetime"])
+
+
+class SocketCheck(unittest.TestCase):
+    def render(self, interfaces):
+        with open(os.path.join(os.path.dirname(__file__), "..", "vars", "main.yaml"), 'r') as f:
+            variables = yaml.safe_load(f)
+        variables["kea_listening_interfaces"] = interfaces
+        return Templar(loader=None, variables=variables).template(read_template_file("kea-socket-check.sh.j2"))
+
+    def test_all_interfaces_are_checked(self):
+        self.assertIn('interfaces="Vlan1001 br-mgmt"\n', self.render(["Vlan1001", "br-mgmt/10.0.1.1", "*"]))

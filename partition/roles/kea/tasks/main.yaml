@@ -80,3 +80,6 @@
 - name: Deploy kea
   ansible.builtin.include_tasks: service.yaml
   when: not _kea_migrate | bool
+
+- name: Deploy socket check
+  ansible.builtin.include_tasks: socket-check.yaml

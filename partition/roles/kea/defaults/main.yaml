@@ -41,6 +41,9 @@ kea_option_definitions: []
 # merged into the Dhcp4 section of the generated config, lists are replaced
 kea_config_overrides: {}
 
+# how often the sockets of kea are checked against the listening interfaces
+kea_socket_check_interval: 30s
+
 # migrates the active leases of the isc-dhcp-server once and replaces it by kea
 kea_migrate_isc_leases: false
 kea_isc_lease_file: /var/lib/dhcp/dhcpd.leases

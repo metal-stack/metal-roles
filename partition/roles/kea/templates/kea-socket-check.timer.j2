@@ -1,0 +1,10 @@
+[Unit]
+Description=Restart kea if it lost the socket of a listening interface
+
+[Timer]
+OnActiveSec={{ kea_socket_check_interval }}
+OnUnitActiveSec={{ kea_socket_check_interval }}
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

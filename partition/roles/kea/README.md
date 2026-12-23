@@ -4,31 +4,41 @@ Configures and starts the [kea](https://www.isc.org/kea/) DHCPv4 server in a sys
 
 This role replaces the `dhcp` role, which deploys the isc-dhcp-server that is not maintained by ISC anymore. See [Migration from the `dhcp` role](#migration-from-the-dhcp-role) for how to replace it including the active leases.
 
-It can run on management servers and on switches running SONiC. Cumulus Linux is not supported. It depends on the `switch_facts` module from `ansible-common`, so make sure modules from `ansible-common` are included before executing this role.
+It can run on management servers and on switches running SONiC. Cumulus Linux is not supported. It depends on the `switch_facts` module from `ansible-common`, so make sure modules from `ansible-common` are included before executing this role. At least version v0.10.0 of `ansible-common` is required.
 
 On SONiC, make sure that no other service serves DHCP on the listening interfaces, e.g. the DHCP relay of SONiC, and that `kea_lease_host_dir` is kept when the SONiC image is upgraded.
+
+## Listening interfaces
+
+Kea does not notice when a listening interface gets deleted or recreated, for example when SONiC restarts `swss`. It keeps running without receiving any requests. For this reason:
+
+- The service is bound to the systemd device units of the listening interfaces. It starts when all of them exist and stops when one of them disappears.
+- A timer restarts the service if kea has no packet socket bound to the current ifindex of a listening interface. It also starts the service if it is stopped although all listening interfaces exist, because systemd does not start it again if an interface is recreated while the service is still stopping. Restarts are logged to the `kea-socket-check` journal. The timer is disabled if `dhcp-socket-type` is set to `udp`.
+
+To stop kea for maintenance, stop `kea-socket-check.timer` as well.
 
 ## Variables
 
 You can look up all the default values of this role [here](defaults/main.yaml).
 
-| Name                     | Mandatory | Description                                                                                                                          |
-| ------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| kea_image_name           |           | Image name of kea                                                                                                                    |
-| kea_image_tag            |           | Image tag of kea                                                                                                                     |
-| kea_docker_log_driver    |           | Indicates where to write the docker logs to                                                                                          |
-| kea_config_host_dir      |           | The location of the kea config                                                                                                       |
-| kea_lease_host_dir       |           | The location of the kea leases                                                                                                       |
-| kea_listening_interfaces |           | The interfaces to serve DHCP on                                                                                                      |
-| kea_default_lease_time   |           | The lease time in seconds if the client does not ask for a specific one                                                              |
-| kea_max_lease_time       |           | The maximum lease time in seconds, must not be lower than the default lease time                                                     |
-| kea_subnets              | yes       | The subnets to lease addresses from, see [subnet4](https://kea.readthedocs.io/en/kea-3.0.5/arm/dhcp4-srv.html). The `id` is required |
-| kea_global_options       |           | The options for all subnets in the format of `option-data`                                                                           |
-| kea_option_definitions   |           | The definitions of custom options in the format of `option-def`                                                                      |
-| kea_config_overrides     |           | Merged into the `Dhcp4` section of the generated kea config. Lists are replaced                                                      |
-| kea_migrate_isc_leases   |           | Migrates the active leases of the isc-dhcp-server once and replaces it by kea                                                        |
-| kea_isc_lease_file       |           | The lease file of the isc-dhcp-server                                                                                                |
-| kea_isc_service_name     |           | The name of the isc-dhcp-server service                                                                                              |
+| Name                      | Mandatory | Description                                                                                                                          |
+| ------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| kea_image_name            |           | Image name of kea                                                                                                                    |
+| kea_image_tag             |           | Image tag of kea                                                                                                                     |
+| kea_docker_log_driver     |           | Indicates where to write the docker logs to                                                                                          |
+| kea_config_host_dir       |           | The location of the kea config                                                                                                       |
+| kea_lease_host_dir        |           | The location of the kea leases                                                                                                       |
+| kea_listening_interfaces  |           | The interfaces to serve DHCP on                                                                                                      |
+| kea_default_lease_time    |           | The lease time in seconds if the client does not ask for a specific one                                                              |
+| kea_max_lease_time        |           | The maximum lease time in seconds, must not be lower than the default lease time                                                     |
+| kea_subnets               | yes       | The subnets to lease addresses from, see [subnet4](https://kea.readthedocs.io/en/kea-3.0.5/arm/dhcp4-srv.html). The `id` is required |
+| kea_global_options        |           | The options for all subnets in the format of `option-data`                                                                           |
+| kea_option_definitions    |           | The definitions of custom options in the format of `option-def`                                                                      |
+| kea_config_overrides      |           | Merged into the `Dhcp4` section of the generated kea config. Lists are replaced                                                      |
+| kea_socket_check_interval |           | How often the sockets of kea are checked against the listening interfaces                                                            |
+| kea_migrate_isc_leases    |           | Migrates the active leases of the isc-dhcp-server once and replaces it by kea                                                        |
+| kea_isc_lease_file        |           | The lease file of the isc-dhcp-server                                                                                                |
+| kea_isc_service_name      |           | The name of the isc-dhcp-server service                                                                                              |
 
 `kea_subnets`, `kea_global_options` and `kea_option_definitions` are passed to kea unchanged. Kea validates the config before it is deployed.
 
@@ -60,10 +70,14 @@ The active leases are taken over, so clients keep their addresses and no address
 The role does the following on a host that has leases of the isc-dhcp-server but none of kea:
 
 - It validates the kea config and tries to convert the leases while the isc-dhcp-server is still running.
-- It stops and masks the isc-dhcp-server, converts the leases and starts kea. No addresses are leased in the meantime, clients keep on using the ones they have.
+- It stops and masks the isc-dhcp-server (or disables it if its unit is located in `/etc/systemd/system`), converts the leases and starts kea. No addresses are leased in the meantime, clients keep on using the ones they have.
 - If any of these steps fail, kea is removed again and the isc-dhcp-server is started.
 
 Inactive and expired leases as well as leases without a mac address are not converted, they are printed at the end of the migration. The `finalize` tasks rename `/var/lib/dhcp/dhcpd.leases` to `/var/lib/dhcp/dhcpd.leases.bak` after checking that the `metal-bmc` on this host does not need it anymore.
+
+In contrast to the isc-dhcp-server, kea also writes leases for reservations. The `metal-bmc` would try to log in to these hosts with the credentials of the BMCs, so add the mac addresses of reservations that do not belong to BMCs to `metal_bmc_ignore_macs`.
+
+If the service of the isc-dhcp-server has another name, e.g. because it runs in a container, set `kea_isc_service_name`.
 
 ### Variables of the `dhcp` role
 
@@ -138,7 +152,7 @@ kea_global_options:
 Leases that kea assigned or renewed in the meantime are unknown to the isc-dhcp-server, so only do this shortly after the migration.
 
 ```bash
-systemctl disable --now kea
+systemctl disable --now kea-socket-check.timer kea
 mv /var/lib/kea /var/lib/kea.bak
 mv /var/lib/dhcp/dhcpd.leases.bak /var/lib/dhcp/dhcpd.leases
 systemctl unmask isc-dhcp-server
