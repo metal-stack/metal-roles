@@ -44,7 +44,7 @@ class SocketCheck(unittest.TestCase):
         with open(os.path.join(os.path.dirname(__file__), "..", "vars", "main.yaml"), 'r') as f:
             variables = yaml.safe_load(f)
         variables["kea_listening_interfaces"] = interfaces
-        return Templar(loader=None, variables=variables).template(read_template_file("kea-socket-check.sh.j2"))
+        return Templar(loader=None, variables=variables).template(read_template_file("kea-socket-check.service.j2"))
 
     def test_all_interfaces_are_checked(self):
-        self.assertIn('interfaces="Vlan1001 br-mgmt"\n', self.render(["Vlan1001", "br-mgmt/10.0.1.1", "*"]))
+        self.assertIn("ExecStart=/usr/bin/kea-socket-check.py Vlan1001 br-mgmt\n", self.render(["Vlan1001", "br-mgmt/10.0.1.1", "*"]))

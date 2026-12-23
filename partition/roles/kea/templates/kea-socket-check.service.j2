@@ -3,4 +3,4 @@ Description=Restart kea if it lost the socket of a listening interface
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/kea-socket-check.sh
+ExecStart=/usr/bin/kea-socket-check.py {{ _kea_interface_names | join(' ') }}
