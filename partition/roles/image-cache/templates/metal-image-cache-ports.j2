@@ -8,3 +8,7 @@
 - host_port: "{{ image_cache_sync_boot_image_port }}"
   target_port: "3002"
 {% endif %}
+{% if image_cache_oci_cache_enabled %}
+- host_port: "{{ image_cache_sync_oci_port }}"
+  target_port: "3003"
+{% endif %}

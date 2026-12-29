@@ -7,6 +7,9 @@ image_cache_kernel_cache_enabled: true
 image_cache_kernel_route_prefix: "/metal-stack/kernel"
 image_cache_boot_image_cache_enabled: true
 image_cache_boot_image_route_prefix: "/metal-stack/metal-hammer"
+# serves os images which are oci artifacts as read-only registry, used by metal-hammer as mirror (OCI_MIRROR)
+image_cache_oci_cache_enabled: true
+image_cache_oci_route_prefix: "/v2/"
 
 image_cache_external_dns_servers:
   - name: google
@@ -48,6 +51,7 @@ image_cache_sync_host_path: /metal-image-cache-sync
 image_cache_sync_port: 9001
 image_cache_sync_kernel_port: 9002
 image_cache_sync_boot_image_port: 9003
+image_cache_sync_oci_port: 9004
 image_cache_sync_excludes:
   - "/pull_requests/"
 image_cache_sync_docker_log_driver: json-file

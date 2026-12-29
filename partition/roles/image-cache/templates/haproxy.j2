@@ -48,22 +48,31 @@ frontend caches
   option forwardfor except 127.0.0.1
   option forwardfor header X-Real-IP
 
+{% if image_cache_oci_cache_enabled %}
+  # read-only registry for os images which are oci artifacts, metal-hammer falls back to the origin registry
+  # on any error, a redirect to https is not possible as the request would end at the global image store
+  acl has_oci_path_prefix path_beg {{ image_cache_oci_route_prefix }}
+  acl partition_local_oci_cache_dead nbsrv(partition_local_oci_cache) eq 0
+  http-request return status 503 if has_oci_path_prefix partition_local_oci_cache_dead
+  use_backend partition_local_oci_cache if has_oci_path_prefix
+{% endif %}
+
 {% if image_cache_kernel_cache_enabled %}
   acl has_kernel_path_prefix path_beg {{ image_cache_kernel_route_prefix }}
   use_backend partition_local_kernel_cache if has_kernel_path_prefix
   acl partition_local_kernel_cache_dead nbsrv(partition_local_kernel_cache) eq 0
-  http-request redirect scheme https if partition_local_kernel_cache_dead
+  http-request redirect scheme https if partition_local_kernel_cache_dead{% if image_cache_oci_cache_enabled %} !has_oci_path_prefix{% endif %}
 {% endif %}
 
 {% if image_cache_boot_image_cache_enabled %}
   acl has_boot_image_path_prefix path_beg {{ image_cache_boot_image_route_prefix }}
   use_backend partition_local_boot_image_cache if has_boot_image_path_prefix
   acl partition_local_boot_image_cache_dead nbsrv(partition_local_boot_image_cache) eq 0
-  http-request redirect scheme https if partition_local_boot_image_cache_dead
+  http-request redirect scheme https if partition_local_boot_image_cache_dead{% if image_cache_oci_cache_enabled %} !has_oci_path_prefix{% endif %}
 {% endif %}
 
   acl partition_local_image_cache_dead nbsrv(partition_local_image_cache) eq 0
-  http-request redirect scheme https if partition_local_image_cache_dead
+  http-request redirect scheme https if partition_local_image_cache_dead{% if image_cache_oci_cache_enabled %} !has_oci_path_prefix{% endif %}
 
   default_backend partition_local_image_cache
 
@@ -106,6 +115,17 @@ backend partition_local_boot_image_cache
   balance roundrobin
 {% for host in image_cache_backend_hosts %}
   server {{ hostvars[host]['inventory_hostname'] }} {{ hostvars[host]['image_cache_internal_ip'] if 'image_cache_internal_ip' in hostvars[host] else hostvars[host]['ansible_host'] }}:{{ image_cache_sync_boot_image_port }} check {{ 'backup' if inventory_hostname != hostvars[host]['inventory_hostname'] else '' }}
+{% endfor %}
+{% endif %}
+
+{% if image_cache_oci_cache_enabled %}
+backend partition_local_oci_cache
+  option httpchk
+  http-check send meth GET uri /health ver HTTP/1.1 hdr host www
+  http-check expect status 200
+  balance roundrobin
+{% for host in image_cache_backend_hosts %}
+  server {{ hostvars[host]['inventory_hostname'] }} {{ hostvars[host]['image_cache_internal_ip'] if 'image_cache_internal_ip' in hostvars[host] else hostvars[host]['ansible_host'] }}:{{ image_cache_sync_oci_port }} check {{ 'backup' if inventory_hostname != hostvars[host]['inventory_hostname'] else '' }}
 {% endfor %}
 {% endif %}
 
